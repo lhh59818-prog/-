@@ -55,7 +55,7 @@ object PlanMaker {
         val pool = Plays.all.filter {
             it.energy.ordinal <= energy.ordinal &&
                 if (indoor) it.place == PlayPlace.ANY || it.id == "library"
-                else it.place == PlayPlace.OUT || it.place == PlayPlace.ANY
+                else (it.place == PlayPlace.OUT || it.place == PlayPlace.ANY) && it.id != "library"
         }.filter { it.minutes <= 60 }
         val first = pool.filter { it.place == PlayPlace.OUT }.ifEmpty { pool }.random()
         val second = (pool - first).ifEmpty { pool }.random()
