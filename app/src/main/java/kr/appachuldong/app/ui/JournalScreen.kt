@@ -67,7 +67,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-private val dayFmt = DateTimeFormatter.ofPattern("M월 d일 (E)")
+private val dayFmt = DateTimeFormatter.ofPattern("M월 d일 (E)", java.util.Locale.KOREAN)
 
 @Composable
 fun JournalScreen(store: JournalStore, onAdd: () -> Unit) {

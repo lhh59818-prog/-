@@ -65,7 +65,7 @@ fun PlanScreen(onOpen: (Play) -> Unit, onDone: (title: String, minutes: Int) -> 
         ) { Text(if (plan == null) "🚀 코스 짜기" else "🔄 다시 짜기", fontSize = 17.sp) }
 
         plan?.let { p ->
-            val fmt = DateTimeFormatter.ofPattern("a h:mm")
+            val fmt = DateTimeFormatter.ofPattern("a h:mm", java.util.Locale.KOREAN)
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
