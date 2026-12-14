@@ -55,6 +55,9 @@ fun SettingsScreen(store: JournalStore) {
             modifier = Modifier.fillMaxWidth(),
         ) { Text("개인정보처리방침 보기") }
 
+        OutlinedButton(onClick = { shareApp(ctx) }, modifier = Modifier.fillMaxWidth()) {
+            Text("👍 친구 아빠에게 앱 소개하기")
+        }
         Text("데이터 관리", fontWeight = FontWeight.Bold, fontSize = 18.sp)
         OutlinedButton(
             onClick = { confirm = true },

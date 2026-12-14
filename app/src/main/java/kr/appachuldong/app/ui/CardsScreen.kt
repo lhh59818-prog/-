@@ -18,6 +18,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.Alignment
+import kr.appachuldong.app.data.JournalStore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,11 +42,13 @@ import kr.appachuldong.app.data.PlayPlace
 import kr.appachuldong.app.data.Plays
 
 @Composable
-fun CardsScreen(onOpen: (Play) -> Unit) {
+fun CardsScreen(store: JournalStore, onOpen: (Play) -> Unit) {
     var energy by rememberSaveable { mutableStateOf<Energy?>(null) }
     var place by rememberSaveable { mutableStateOf<PlayPlace?>(null) }
+    var favOnly by rememberSaveable { mutableStateOf(false) }
     val list = Plays.all.filter {
-        (energy == null || it.energy == energy) && (place == null || it.place == place)
+        (energy == null || it.energy == energy) && (place == null || it.place == place) &&
+            (!favOnly || store.isFavorite(it.id))
     }
 
     LazyColumn(
@@ -59,6 +64,7 @@ fun CardsScreen(onOpen: (Play) -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(favOnly, { favOnly = !favOnly }, { Text("❤️ 찜 ${store.favorites.size}") })
                 Energy.entries.forEach { e ->
                     FilterChip(energy == e, { energy = if (energy == e) null else e }, { Text("${e.emoji} ${e.label}") })
                 }
@@ -67,18 +73,31 @@ fun CardsScreen(onOpen: (Play) -> Unit) {
                 }
             }
         } }
-        items(list, key = { it.id }) { PlayRow(it, onClick = { onOpen(it) }) }
+        if (list.isEmpty()) item {
+            Text(
+                if (favOnly) "아직 찜한 놀이가 없어요. 놀이 카드에서 ♡를 눌러 보세요." else "조건에 맞는 놀이가 없어요.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 20.dp),
+            )
+        }
+        items(list, key = { it.id }) { p ->
+            PlayRow(p, onClick = { onOpen(p) }) { if (store.isFavorite(p.id)) Text("❤️") }
+        }
     }
 }
 
 @Composable
-fun PlayDetailScreen(id: String, onDone: (Play) -> Unit) {
+fun PlayDetailScreen(store: JournalStore, id: String, onDone: (Play) -> Unit) {
     val play = Plays.byId(id) ?: run { Text("놀이를 찾을 수 없어요."); return }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(play.emoji, fontSize = 56.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(play.emoji, fontSize = 56.sp, modifier = Modifier.weight(1f))
+            val fav = store.isFavorite(play.id)
+            OutlinedButton(onClick = { store.toggleFavorite(play.id) }) { Text(if (fav) "❤️ 찜했어요" else "♡ 찜하기") }
+        }
         Text(play.title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
         Text(
             "${play.energy.emoji} 아빠 체력 ${play.energy.label} (${play.energy.desc}) · ⏱ ${play.minutes}분 · ${play.place.emoji} ${play.place.label}",

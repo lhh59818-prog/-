@@ -32,7 +32,7 @@ data class Play(
 )
 
 object Plays {
-    val all: List<Play> = listOf(
+    private val base: List<Play> = listOf(
         // ── 집, 방전 ─────────────────────────────
         Play(
             "giant", "😴", "잠자는 거인", Energy.LOW, 10, PlayPlace.HOME, "없음",
@@ -446,6 +446,8 @@ object Plays {
             "아빠 차례엔 진짜로 차서 승부해도 돼요.",
         ),
     )
+
+    val all: List<Play> = base + morePlays
 
     fun byId(id: String): Play? = all.firstOrNull { it.id == id }
 

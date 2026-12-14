@@ -54,7 +54,7 @@ object PlanMaker {
         // 실내 장소에선 어디서나 할 수 있는 놀이 + 도서관 미션, 바깥이면 밖 놀이
         val pool = Plays.all.filter {
             it.energy.ordinal <= energy.ordinal &&
-                if (indoor) it.place == PlayPlace.ANY || it.id == "library"
+                if (indoor) (it.place == PlayPlace.ANY && it.energy == Energy.LOW && it.id != "water-paint") || it.id == "library"
                 else (it.place == PlayPlace.OUT || it.place == PlayPlace.ANY) && it.id != "library"
         }.filter { it.minutes <= 60 }
         val first = pool.filter { it.place == PlayPlace.OUT }.ifEmpty { pool }.random()

@@ -4,7 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import org.json.JSONArray
 import org.json.JSONObject
@@ -53,6 +56,13 @@ class JournalStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("journal", Context.MODE_PRIVATE)
     val entries: SnapshotStateList<JournalEntry> = mutableStateListOf()
 
+    /** 찜한 놀이 카드 id */
+    val favorites: SnapshotStateList<String> = mutableStateListOf()
+
+    /** 첫 실행 스토리를 봤는지 */
+    var onboarded by mutableStateOf(prefs.getBoolean("onboarded", false))
+        private set
+
     init {
         val raw = prefs.getString("entries", "[]") ?: "[]"
         val arr = runCatching { JSONArray(raw) }.getOrDefault(JSONArray())
@@ -60,6 +70,19 @@ class JournalStore(private val context: Context) {
             runCatching { JournalEntry.fromJson(arr.getJSONObject(i)) }.getOrNull()?.let { entries.add(it) }
         }
         entries.sortByDescending { it.id }
+        favorites.addAll(prefs.getStringSet("favorites", emptySet()).orEmpty().sorted())
+    }
+
+    fun finishOnboarding() {
+        onboarded = true
+        prefs.edit().putBoolean("onboarded", true).apply()
+    }
+
+    fun isFavorite(id: String) = id in favorites
+
+    fun toggleFavorite(id: String) {
+        if (id in favorites) favorites.remove(id) else favorites.add(id)
+        prefs.edit().putStringSet("favorites", favorites.toSet()).apply()
     }
 
     private fun save() {
@@ -82,7 +105,8 @@ class JournalStore(private val context: Context) {
     /** 설정 > 모든 기록 지우기 */
     fun deleteAll() {
         entries.clear()
-        prefs.edit().clear().apply()
+        favorites.clear()
+        prefs.edit().clear().putBoolean("onboarded", true).apply()
         File(context.filesDir, "photos").deleteRecursively()
     }
 
@@ -133,6 +157,23 @@ class JournalStore(private val context: Context) {
         }
     }
 
+    fun title(): DadTitle = DadTitle.forCount(entries.size)
+
+    fun reportFor(year: Int, month: Int): MonthReport {
+        val list = entries.filter { it.date.year == year && it.date.monthValue == month }
+        val top = list.mapNotNull { it.playId }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+        return MonthReport(
+            year = year,
+            month = month,
+            count = list.size,
+            minutes = list.sumOf { it.minutes },
+            freeMinutes = list.sumOf { it.freeMinutes },
+            laughs = list.count { it.reaction == 0 },
+            topPlay = top?.let { Plays.byId(it) },
+            title = title(),
+        )
+    }
+
     companion object {
         fun weekKey(d: LocalDate): Int = d.get(IsoFields.WEEK_BASED_YEAR) * 100 + d.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
     }
@@ -149,3 +190,31 @@ object Missions {
 
     fun thisWeek(): List<Play> = forWeek(JournalStore.weekKey(LocalDate.now()))
 }
+
+/** 놀이 기록 수에 따라 오르는 아빠 칭호 */
+enum class DadTitle(val min: Int, val emoji: String, val label: String, val line: String) {
+    ROOKIE(0, "🐣", "초보 아빠", "첫 놀이를 기록하면 출동 아빠가 돼요."),
+    STARTER(1, "🚀", "출동 아빠", "시작이 반이에요. 벌써 아이가 기다리고 있어요."),
+    REGULAR(5, "🎖️", "단골 놀이 아빠", "아이 입에서 \"아빠랑 놀래\"가 나오기 시작해요."),
+    CAPTAIN(15, "🦸", "놀이 대장", "놀이터에서 다른 아이들도 아빠를 찾아요."),
+    HERO(30, "🏆", "동네 영웅", "엄마의 자유시간을 지켜 낸 진짜 영웅."),
+    LEGEND(60, "👑", "동네 전설", "아이가 어른이 돼서도 기억할 아빠예요."),
+    ;
+
+    val next: DadTitle? get() = entries.getOrNull(ordinal + 1)
+
+    companion object {
+        fun forCount(n: Int): DadTitle = entries.last { n >= it.min }
+    }
+}
+
+data class MonthReport(
+    val year: Int,
+    val month: Int,
+    val count: Int,
+    val minutes: Int,
+    val freeMinutes: Int,
+    val laughs: Int,
+    val topPlay: Play?,
+    val title: DadTitle,
+)

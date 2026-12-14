@@ -56,6 +56,10 @@ private val tabs = listOf(
 
 @Composable
 fun App(store: JournalStore) {
+    if (!store.onboarded) {
+        OnboardingScreen(onDone = { store.finishOnboarding() })
+        return
+    }
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route ?: "today"
@@ -109,7 +113,7 @@ fun App(store: JournalStore) {
     ) { inner ->
         NavHost(nav, startDestination = "today", modifier = Modifier.padding(inner)) {
             composable("today") { TodayScreen(store, onOpen = { nav.openPlay(it) }) }
-            composable("cards") { CardsScreen(onOpen = { nav.openPlay(it) }) }
+            composable("cards") { CardsScreen(store, onOpen = { nav.openPlay(it) }) }
             composable("plan") {
                 PlanScreen(onOpen = { nav.openPlay(it) }, onDone = { title, minutes ->
                     nav.navigate("addLog?title=${Uri.encode(title)}&minutes=$minutes&free=$minutes")
@@ -122,6 +126,7 @@ fun App(store: JournalStore) {
                 arguments = listOf(navArgument("id") { type = NavType.StringType }),
             ) { entry ->
                 PlayDetailScreen(
+                    store = store,
                     id = entry.arguments?.getString("id").orEmpty(),
                     onDone = { play -> nav.navigate("addLog?playId=${play.id}") },
                 )

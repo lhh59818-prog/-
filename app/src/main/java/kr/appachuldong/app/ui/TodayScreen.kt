@@ -20,6 +20,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -55,6 +56,7 @@ fun TodayScreen(store: JournalStore, onOpen: (Play) -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        TitleCard(store)
         Text("오늘 뭐 하고 놀지?", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         Text("세 번만 누르면 바로 시작할 놀이를 골라 드려요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -168,4 +170,40 @@ fun hoursText(min: Int): String = when {
     min % 60 == 0 -> "${min / 60}시간"
     min < 60 -> "${min}분"
     else -> "${min / 60}시간 ${min % 60}분"
+}
+
+@Composable
+private fun TitleCard(store: JournalStore) {
+    val count = store.entries.size
+    val t = store.title()
+    val next = t.next
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondary),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(t.emoji, fontSize = 28.sp)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("지금 나는", color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.7f), fontSize = 13.sp)
+                    Text(t.label, color = MaterialTheme.colorScheme.onSecondary, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                }
+            }
+            Text(t.line, color = MaterialTheme.colorScheme.onSecondary, fontSize = 14.sp)
+            if (next != null) {
+                LinearProgressIndicator(
+                    progress = { ((count - t.min).toFloat() / (next.min - t.min)).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.2f),
+                )
+                Text(
+                    "${next.emoji} ${next.label}까지 놀이 ${next.min - count}번 남았어요",
+                    color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.8f), fontSize = 13.sp,
+                )
+            }
+        }
+    }
 }

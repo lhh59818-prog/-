@@ -93,6 +93,16 @@ fun JournalScreen(store: JournalStore, onAdd: () -> Unit) {
                         Stat("배지", "🏅 ${store.badgeCount()}", Modifier.weight(1f))
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                val ctx = LocalContext.current
+                Button(
+                    onClick = {
+                        val now = LocalDate.now()
+                        shareMonthReport(ctx, store.reportFor(now.year, now.monthValue))
+                    },
+                    enabled = store.entries.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("📊 ${LocalDate.now().monthValue}월 아빠 리포트 공유하기") }
             } }
             if (store.entries.isEmpty()) item {
                 Text(

@@ -18,16 +18,19 @@ tap() {
   sleep 2
 }
 up() { adb shell input swipe 540 1700 540 700 400; sleep 2; }
-back() { adb shell input keyevent 4; sleep 2; }
 
-shot 01-오늘놀이
+shot 01-스토리1
+tap "다음"; shot 02-스토리2
+tap "다음"; shot 03-스토리3
+tap "🚀 출동 시작"
+shot 04-오늘놀이
 tap "🔋 보통"; tap "30분"; tap "🏠 집"
-shot 02-오늘놀이-추천
-up; shot 03-이번주미션
-tap "놀이 카드"; shot 04-놀이카드
-tap "잠자는 거인"; shot 05-놀이카드-상세
-up; tap "다 놀았어요! 일지에 남기기"; tap "😆 최고"; shot 06-일지쓰기
-tap "저장하기"; shot 07-놀이일지
-tap "출동 플랜"; tap "🚀 코스 짜기"; shot 08-출동플랜
-up; shot 09-출동플랜-아래
-tap "설정"; shot 10-설정
+up; shot 05-오늘놀이-추천
+tap "놀이 카드"; shot 06-놀이카드
+tap "웃음 참기 눈싸움"; tap "♡ 찜하기"; shot 07-놀이카드-상세
+up; tap "다 놀았어요! 일지에 남기기"; tap "😆 최고"; shot 08-일지쓰기
+tap "저장하기"; shot 09-놀이일지
+tap "출동 플랜"; tap "🚀 코스 짜기"; shot 10-출동플랜
+up; up; up; up; shot 11-엄마출동요청
+tap "오늘 놀이"; shot 12-칭호
+tap "설정"; shot 13-설정
