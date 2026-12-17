@@ -17,9 +17,9 @@ const val STORE_URL = "https://play.google.com/store/apps/details?id=kr.appachul
 /** 엄마가 아빠에게 보내는 출동 요청 */
 fun shareDadRequest(ctx: Context, day: String, time: String, hours: Int) {
     val text = """
-        |🚀 아빠 출동 요청!
+        |🚀 아빠출동 요청!
         |$day $time, 아이랑 ${hours}시간만 나갔다 와 줄래?
-        |코스는 '아빠 출동' 앱이 3초 만에 짜 줘요. 놀이터, 놀이 2개, 간식까지!
+        |코스는 '아빠출동' 앱이 3초 만에 짜 줘요. 놀이터, 놀이 2개, 간식까지!
         |그동안 나는 커피 한 잔 할게요 ☕
         |
         |👉 $STORE_URL
@@ -38,7 +38,7 @@ fun shareApp(ctx: Context) {
     ctx.startActivity(
         Intent.createChooser(
             Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text),
-            "아빠 출동 소개하기",
+            "아빠출동 소개하기",
         ),
     )
 }
@@ -61,7 +61,7 @@ fun shareMonthReport(ctx: Context, r: MonthReport) {
     }
 
     c.drawText("${r.year}년 ${r.month}월", 80f, 150f, paint(46f, cream))
-    c.drawText("아빠 출동 리포트", 80f, 240f, paint(84f, 0xFFFFFFFF.toInt(), bold = true))
+    c.drawText("아빠출동 리포트", 80f, 240f, paint(84f, 0xFFFFFFFF.toInt(), bold = true))
     c.drawText("${r.title.emoji} ${r.title.label}", 80f, 330f, paint(52f, navy, bold = true))
 
     val card = RectF(60f, 390f, w - 60f, 1150f)
@@ -84,7 +84,7 @@ fun shareMonthReport(ctx: Context, r: MonthReport) {
         c.drawText("이번 달 최애 놀이", 120f, y, paint(42f, 0xFF5A5F6E.toInt()))
         c.drawText("${it.emoji} ${it.title}", 120f, y + 80f, paint(58f, orange, bold = true))
     }
-    c.drawText("엄마는 쉬고, 아빠는 영웅이 되는 시간 · 아빠 출동", 80f, 1250f, paint(36f, 0xFFFFFFFF.toInt()))
+    c.drawText("엄마는 쉬고, 아빠는 영웅이 되는 시간 · 아빠출동", 80f, 1250f, paint(36f, 0xFFFFFFFF.toInt()))
 
     val dir = File(ctx.filesDir, "photos").apply { mkdirs() }
     val file = File(dir, "report.jpg")
@@ -93,7 +93,7 @@ fun shareMonthReport(ctx: Context, r: MonthReport) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/jpeg"
         putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(Intent.EXTRA_TEXT, "이번 달 아빠 출동 리포트 🚀 $STORE_URL")
+        putExtra(Intent.EXTRA_TEXT, "이번 달 아빠출동 리포트 🚀 $STORE_URL")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     ctx.startActivity(Intent.createChooser(intent, "아빠 리포트 공유하기"))

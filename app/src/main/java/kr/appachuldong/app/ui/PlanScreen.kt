@@ -52,7 +52,7 @@ fun PlanScreen(onOpen: (Play) -> Unit, onDone: (title: String, minutes: Int) -> 
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("아빠 출동 플랜", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Text("아빠출동 플랜", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         Text(
             "아이와 2~3시간 나갔다 오는 코스를 짜 드려요. 그동안 엄마는 온전히 쉬는 시간!",
             color = MaterialTheme.colorScheme.onSurfaceVariant,

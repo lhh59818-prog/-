@@ -45,7 +45,7 @@ object PlanMaker {
     )
 
     /**
-     * 2~3시간 아빠 출동 코스: 무료 장소 + 놀이 2개 + 간식 + 귀가.
+     * 2~3시간 아빠출동 코스: 무료 장소 + 놀이 2개 + 간식 + 귀가.
      * @param indoor 날씨가 나쁘면 실내 장소만
      */
     fun make(hours: Int, energy: Energy, indoor: Boolean, start: LocalTime = nowRounded()): DadPlan {

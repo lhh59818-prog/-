@@ -74,7 +74,7 @@ fun App(store: JournalStore) {
                             route.startsWith("play/") -> "놀이 카드"
                             route.startsWith("addLog") -> "일지 쓰기"
                             route == "settings" -> "설정"
-                            else -> "아빠 출동"
+                            else -> "아빠출동"
                         },
                         fontWeight = FontWeight.Bold,
                     )

@@ -181,7 +181,7 @@ private fun decodeThumb(path: String) = runCatching {
 /** 귀가할 때 오늘의 사진 한 장 + 한 줄을 엄마에게 (카톡 등으로) 보내요. */
 private fun shareEntry(ctx: Context, e: JournalEntry) {
     val text = buildString {
-        append("[아빠 출동 일지] ${e.date.format(dayFmt)}\n${e.title}")
+        append("[아빠출동 일지] ${e.date.format(dayFmt)}\n${e.title}")
         if (e.memo.isNotBlank()) append("\n\"${e.memo}\"")
     }
     val intent = Intent(Intent.ACTION_SEND).apply {
