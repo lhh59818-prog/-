@@ -39,6 +39,8 @@ import kr.appachuldong.app.data.DadPlan
 import kr.appachuldong.app.data.Energy
 import kr.appachuldong.app.data.Play
 import kr.appachuldong.app.data.PlanMaker
+import kr.appachuldong.app.data.FreePlaces
+import kr.appachuldong.app.data.Plays
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -110,6 +112,7 @@ fun PlanScreen(onOpen: (Play) -> Unit, onDone: (title: String, minutes: Int) -> 
             ) { Text("출동 완료! 일지에 남기기", fontSize = 17.sp) }
         }
         MomRequestCard()
+        GroupInviteCard()
         Spacer(Modifier.height(16.dp))
     }
 }
@@ -164,4 +167,46 @@ private fun Chips(label: String, options: List<String>, selected: Int, onSelect:
 /** 놀이 설명을 보고 돌아와도 짜 둔 코스가 남아 있도록 보관해요. */
 private object PlanHolder {
     val plan = mutableStateOf<DadPlan?>(null)
+}
+
+/** 여럿이 하기 좋은 놀이 (놀이 모임 초대장용) */
+private val groupPlayIds = listOf(
+    "mugunghwa", "zombie", "tail-tag", "tag", "bubbles", "bingo", "chalk",
+    "hopscotch", "tug", "bottle-bowling", "animal-race", "ball-tag", "rps-stairs",
+)
+
+@Composable
+private fun GroupInviteCard() {
+    val ctx = LocalContext.current
+    val places = FreePlaces.all.filter { !it.indoor }
+    val plays = groupPlayIds.mapNotNull { Plays.byId(it) }
+    val days = listOf("오늘", "이번 주 토요일", "이번 주 일요일")
+    val times = listOf("오전 10시", "오후 2시", "오후 4시")
+    var place by rememberSaveable { mutableIntStateOf(0) }
+    var play by rememberSaveable { mutableIntStateOf(0) }
+    var day by rememberSaveable { mutableIntStateOf(1) }
+    var time by rememberSaveable { mutableIntStateOf(0) }
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("🛝 아는 집끼리 놀이 모임", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            Text("아파트 단톡방이나 어린이집 엄마·아빠 방에 초대장을 보내요. 아빠 한 명이 진행하면 나머지 부모는 쉬어도 돼요.")
+            Chips("어디서", places.map { "${it.emoji} ${it.name}" }, place) { place = it }
+            Chips("언제", days, day) { day = it }
+            Chips("몇 시", times, time) { time = it }
+            Chips("무슨 놀이", plays.map { "${it.emoji} ${it.title}" }, play) { play = it }
+            Button(
+                onClick = { shareGroupInvite(ctx, places[place].name, "${days[day]} ${times[time]}", plays[play]) },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("📨 초대장 보내기") }
+            Text(
+                "모르는 사람과 만나는 기능은 없어요. 보호자 동반, 공개된 장소가 원칙이에요.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }

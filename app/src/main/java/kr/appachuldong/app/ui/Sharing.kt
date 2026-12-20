@@ -32,6 +32,27 @@ fun shareDadRequest(ctx: Context, day: String, time: String, hours: Int) {
     )
 }
 
+/** 아는 집끼리 놀이 모임 초대장 */
+fun shareGroupInvite(ctx: Context, place: String, `when`: String, play: kr.appachuldong.app.data.Play) {
+    val text = """
+        |${play.emoji} [아빠출동 놀이 모임]
+        |📅 ${`when`}
+        |📍 $place
+        |🎲 오늘의 놀이: ${play.title} (준비물: ${play.materials})
+        |
+        |아빠가 놀이를 진행할게요. 아이와 보호자 함께 와 주세요!
+        |오실 분은 답장으로 "참가" 남겨 주세요 🙋
+        |
+        |👉 $STORE_URL
+    """.trimMargin()
+    ctx.startActivity(
+        Intent.createChooser(
+            Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text),
+            "놀이 모임 초대장 보내기",
+        ),
+    )
+}
+
 /** 앱 소개 공유 */
 fun shareApp(ctx: Context) {
     val text = "오늘 뭐 하고 놀지? 세 번만 누르면 아빠 놀이가 나와요. 누워서 하는 놀이도 있어요 😆\n👉 $STORE_URL"

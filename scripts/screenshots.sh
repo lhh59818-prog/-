@@ -32,5 +32,6 @@ up; tap "다 놀았어요! 일지에 남기기"; tap "😆 최고"; shot 08-일�
 tap "저장하기"; shot 09-놀이일지
 tap "출동 플랜"; tap "🚀 코스 짜기"; shot 10-출동플랜
 up; up; up; up; shot 11-엄마출동요청
+up; up; up; shot 11b-놀이모임초대장
 tap "오늘 놀이"; shot 12-칭호
 tap "설정"; shot 13-설정
