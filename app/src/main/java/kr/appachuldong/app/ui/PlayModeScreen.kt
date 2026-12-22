@@ -1,6 +1,10 @@
 package kr.appachuldong.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,6 +58,22 @@ fun PlayModeScreen(id: String, onFinish: (Play, Int) -> Unit) {
     var seconds by rememberSaveable { mutableIntStateOf(0) }
     var running by rememberSaveable { mutableStateOf(true) }
     val total = play.steps.size
+
+    var askLeave by remember { mutableStateOf(false) }
+    BackHandler(enabled = step > 0 && !askLeave) { askLeave = true }
+    if (askLeave) {
+        AlertDialog(
+            onDismissRequest = { askLeave = false },
+            title = { Text("놀이를 그만할까요?") },
+            text = { Text("지금까지 논 것도 일지에 남길 수 있어요.") },
+            confirmButton = {
+                TextButton(onClick = { askLeave = false; running = false; onFinish(play, ((seconds + 59) / 60).coerceAtLeast(1)) }) {
+                    Text("일지에 남기기")
+                }
+            },
+            dismissButton = { TextButton(onClick = { askLeave = false }) { Text("계속 놀기") } },
+        )
+    }
 
     val view = LocalView.current
     DisposableEffect(Unit) {

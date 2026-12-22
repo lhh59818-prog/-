@@ -76,11 +76,17 @@ fun JournalScreen(store: JournalStore, onAdd: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { Column {
-                Text("아빠 놀이 일지", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("아빠 놀이 일지", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = onAdd) {
+                        Icon(Icons.Filled.Add, null)
+                        Text("기록하기")
+                    }
+                }
                 Text("내가 이만큼 놀아줬다는 증거가 여기 쌓여요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 Card(
@@ -116,12 +122,6 @@ fun JournalScreen(store: JournalStore, onAdd: () -> Unit) {
             }
             items(store.entries, key = { it.id }) { e -> EntryCard(e, onDelete = { toDelete = e }) }
         }
-        ExtendedFloatingActionButton(
-            onClick = onAdd,
-            icon = { Icon(Icons.Filled.Add, null) },
-            text = { Text("기록하기") },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-        )
     }
     toDelete?.let { e ->
         AlertDialog(

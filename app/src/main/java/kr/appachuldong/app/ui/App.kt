@@ -100,10 +100,16 @@ fun App(store: JournalStore) {
                     NavigationBarItem(
                         selected = route == tab.route,
                         onClick = {
-                            nav.navigate(tab.route) {
-                                popUpTo("today") { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
+                            if (tab.route == "today") {
+                                // 첫 탭은 저장된 상태를 되살리지 않고 그냥 맨 아래로 돌아가요.
+                                // (되살리면 방금 보던 다른 탭이 다시 열리는 문제가 있었어요)
+                                nav.popBackStack("today", inclusive = false)
+                            } else {
+                                nav.navigate(tab.route) {
+                                    popUpTo("today") { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
                         },
                         icon = { Text(tab.emoji, fontSize = 22.sp) },
@@ -115,7 +121,12 @@ fun App(store: JournalStore) {
     ) { inner ->
         NavHost(nav, startDestination = "today", modifier = Modifier.padding(inner)) {
             composable("today") {
-                TodayScreen(store, onOpen = { nav.openPlay(it) }, onSituation = { nav.navigate("situation/${it.name}") })
+                TodayScreen(
+                    store,
+                    onOpen = { nav.openPlay(it) },
+                    onStart = { nav.navigate("playing/${it.id}") },
+                    onSituation = { nav.navigate("situation/${it.name}") },
+                )
             }
             composable("situation/{name}") { e ->
                 SituationScreen(store, e.arguments?.getString("name").orEmpty(), onOpen = { nav.openPlay(it) })
@@ -161,10 +172,8 @@ fun App(store: JournalStore) {
                     presetMinutes = a?.getInt("minutes") ?: 0,
                     freeMinutes = a?.getInt("free") ?: 0,
                     onSaved = {
-                        nav.navigate("journal") {
-                            popUpTo("today") { saveState = false }
-                            launchSingleTop = true
-                        }
+                        nav.popBackStack("today", inclusive = false)
+                        nav.navigate("journal") { launchSingleTop = true }
                     },
                 )
             }

@@ -70,7 +70,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                 Spacer(Modifier.height(24.dp))
                 Text(p.small, color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(8.dp))
-                Text(p.big, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 38.sp)
+                Text(p.big, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 27.sp, lineHeight = 36.sp)
                 Spacer(Modifier.height(18.dp))
                 Text(p.body, color = Color.White.copy(alpha = 0.9f), fontSize = 17.sp, lineHeight = 26.sp)
             }

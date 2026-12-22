@@ -1,8 +1,13 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 
 package kr.appachuldong.app.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,12 +51,18 @@ import kr.appachuldong.app.data.PlayPlace
 import kr.appachuldong.app.data.Plays
 
 @Composable
-fun TodayScreen(store: JournalStore, onOpen: (Play) -> Unit, onSituation: (Situation) -> Unit) {
+fun TodayScreen(
+    store: JournalStore,
+    onOpen: (Play) -> Unit,
+    onStart: (Play) -> Unit,
+    onSituation: (Situation) -> Unit,
+) {
     var energy by rememberSaveable { mutableStateOf<Energy?>(null) }
     var minutes by rememberSaveable { mutableIntStateOf(0) }
     var place by rememberSaveable { mutableStateOf<PlayPlace?>(null) }
     var pick by rememberSaveable { mutableIntStateOf(0) }
 
+    val resultView = remember { BringIntoViewRequester() }
     val ready = energy != null && minutes > 0 && place != null
     val results = if (ready) remember3(energy!!, minutes, place!!, store) else emptyList()
 
@@ -84,7 +95,15 @@ fun TodayScreen(store: JournalStore, onOpen: (Play) -> Unit, onSituation: (Situa
                 Text("조건에 맞는 놀이가 없어요. 시간을 늘리거나 장소를 바꿔 보세요.")
             } else {
                 val play = results[pick % results.size]
-                RecommendCard(play, onOpen = { onOpen(play) }, onNext = { pick++ })
+                RecommendCard(
+                    play,
+                    onOpen = { onOpen(play) },
+                    onStart = { onStart(play) },
+                    onNext = { pick++ },
+                    modifier = Modifier.bringIntoViewRequester(resultView),
+                )
+                // 세 번째를 고르면 추천 카드가 화면 밖에 있어서, 자동으로 스크롤해 보여 줘요.
+                LaunchedEffect(energy, minutes, place, pick) { resultView.bringIntoView() }
             }
         }
 
@@ -144,11 +163,18 @@ private fun ChoiceRow(label: String, options: List<String>, selected: Int?, onSe
 }
 
 @Composable
-private fun RecommendCard(play: Play, onOpen: () -> Unit, onNext: () -> Unit) {
+private fun RecommendCard(
+    play: Play,
+    onOpen: () -> Unit,
+    onStart: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Card(
+        onClick = onOpen,
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("오늘의 놀이", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -157,12 +183,15 @@ private fun RecommendCard(play: Play, onOpen: () -> Unit, onNext: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Text(play.title, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
             }
-            Text("준비물: ${play.materials}", style = MaterialTheme.typography.bodyMedium)
+            Text("${play.energy.emoji} ${play.energy.label} · ⏱ ${play.minutes}분 · 준비물: ${play.materials}", style = MaterialTheme.typography.bodyMedium)
             Text("첫마디", fontWeight = FontWeight.Bold)
             Text(play.script, fontSize = 17.sp)
+            Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Text("▶ 바로 시작", fontSize = 17.sp)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = onOpen, modifier = Modifier.weight(1f)) { Text("이걸로 놀기") }
-                OutlinedButton(onClick = onNext, modifier = Modifier.weight(1f)) { Text("다른 놀이") }
+                OutlinedButton(onClick = onOpen, modifier = Modifier.weight(1f)) { Text("자세히 보기") }
+                OutlinedButton(onClick = onNext, modifier = Modifier.weight(1f)) { Text("🔄 다른 놀이") }
             }
         }
     }
