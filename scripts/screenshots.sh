@@ -21,6 +21,7 @@ shot 01-스토리1
 tap "건너뛰기"
 tap "설정"; tap "아이 이름이나 애칭 (선택)"; type_text "Minjun"; adb shell input keyevent 4; sleep 1
 tap "5세"; shot 02-아이정보
+up; shot 02b-알림설정
 adb shell input keyevent 4; sleep 2
 shot 03-오늘놀이
 tap "🌧️ 비 오는 날"; shot 04-상황별

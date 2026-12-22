@@ -23,6 +23,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import kr.appachuldong.app.data.Situation
+import kr.appachuldong.app.data.Reminder
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +73,7 @@ fun TodayScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         TitleCard(store)
+        ReminderInvite()
         Text("오늘 ${store.withChild()} 뭐 하고 놀지?", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         Text("세 번만 누르면 바로 시작할 놀이를 골라 드려요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("이런 상황이라면 바로", fontWeight = FontWeight.Bold)
@@ -243,6 +246,31 @@ private fun TitleCard(store: JournalStore) {
                     "${next.emoji} ${next.label}까지 놀이 ${next.min - count}번 남았어요",
                     color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.8f), fontSize = 13.sp,
                 )
+            }
+        }
+    }
+}
+
+/** 알림이 꺼져 있으면 한 번 권해요. "괜찮아요"를 누르면 다시 안 보여요. */
+@Composable
+private fun ReminderInvite() {
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("reminder", android.content.Context.MODE_PRIVATE) }
+    var show by remember { mutableStateOf(!Reminder.isOn(ctx) && !prefs.getBoolean("inviteClosed", false)) }
+    if (!show) return
+    val close = { prefs.edit().putBoolean("inviteClosed", true).apply(); show = false }
+    val turnOn = rememberTurnOnReminder { close() }
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("⏰ 주말 아침에 알려 드릴까요?", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text("토·일 오전 9시에 \"오늘 출동할까요?\" 한 번만 알려 드려요. 설정에서 언제든 끌 수 있어요.")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = { turnOn(9) }, modifier = Modifier.weight(1f)) { Text("알림 받기") }
+                OutlinedButton(onClick = close, modifier = Modifier.weight(1f)) { Text("괜찮아요") }
             }
         }
     }

@@ -12,6 +12,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.Alignment
+import kr.appachuldong.app.data.Reminder
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ButtonDefaults
@@ -86,6 +90,37 @@ fun SettingsScreen(store: JournalStore) {
         OutlinedButton(onClick = { shareApp(ctx) }, modifier = Modifier.fillMaxWidth()) {
             Text("👍 친구 아빠에게 앱 소개하기")
         }
+        Text("주말 아침 출동 알림", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        var remOn by remember { mutableStateOf(Reminder.isOn(ctx)) }
+        var remHour by remember { mutableIntStateOf(Reminder.hour(ctx)) }
+        var denied by remember { mutableStateOf(false) }
+        val turnOn = rememberTurnOnReminder { ok -> remOn = ok; denied = !ok }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("토·일 아침에 놀이를 추천해 드려요", modifier = Modifier.weight(1f))
+            Switch(
+                checked = remOn,
+                onCheckedChange = { on -> if (on) turnOn(remHour) else { Reminder.set(ctx, false); remOn = false } },
+            )
+        }
+        if (remOn) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(8, 9, 10, 11).forEach { h ->
+                    FilterChip(
+                        selected = remHour == h,
+                        onClick = { remHour = h; Reminder.set(ctx, true, h) },
+                        label = { Text("오전 ${h}시") },
+                    )
+                }
+            }
+        }
+        if (denied) {
+            Text(
+                "알림 권한이 꺼져 있어요. 휴대폰 설정 → 애플리케이션 → 아빠출동 → 알림에서 켤 수 있어요.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+
         Text("데이터 관리", fontWeight = FontWeight.Bold, fontSize = 18.sp)
         OutlinedButton(
             onClick = { confirm = true },
