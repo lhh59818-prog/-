@@ -3,9 +3,6 @@
 set -x
 mkdir -p shots
 PKG=kr.appachuldong.app
-adb shell settings put global window_animation_scale 0
-adb shell settings put global transition_animation_scale 0
-adb shell settings put global animator_duration_scale 0
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n $PKG/.MainActivity
 sleep 8
@@ -18,20 +15,19 @@ tap() {
   sleep 2
 }
 up() { adb shell input swipe 540 1700 540 700 400; sleep 2; }
+type_text() { adb shell input text "$1"; sleep 1; }
 
 shot 01-스토리1
-tap "다음"; shot 02-스토리2
-tap "다음"; shot 03-스토리3
-tap "🚀 출동 시작"
-shot 04-오늘놀이
-tap "🔋 보통"; tap "30분"; tap "🏠 집"
-up; shot 05-오늘놀이-추천
-tap "놀이 카드"; shot 06-놀이카드
-tap "잠자는 거인"; tap "♡ 찜하기"; shot 07-놀이카드-상세
-up; tap "다 놀았어요! 일지에 남기기"; tap "😆 최고"; shot 08-일지쓰기
-tap "저장하기"; shot 09-놀이일지
-tap "출동 플랜"; tap "🚀 코스 짜기"; shot 10-출동플랜
-up; up; up; up; shot 11-엄마출동요청
-up; up; up; shot 11b-놀이모임초대장
-tap "오늘 놀이"; shot 12-칭호
-tap "설정"; shot 13-설정
+tap "건너뛰기"
+tap "설정"; tap "아이 이름이나 애칭 (선택)"; type_text "Minjun"; adb shell input keyevent 4; sleep 1
+tap "5세"; shot 02-아이정보
+adb shell input keyevent 4; sleep 2
+shot 03-오늘놀이
+tap "🌧️ 비 오는 날"; shot 04-상황별
+tap "이불 동굴 탐험"; shot 05-놀이카드-상세
+tap "▶ 지금 시작 (한 단계씩 보여 드려요)"; shot 06-놀이중-첫마디
+tap "시작!"; shot 07-놀이중-단계
+tap "다음 단계"; tap "다음 단계"; shot 08-놀이중-마지막
+tap "다 놀았다! 🎉"; tap "😆 최고"; tap "저장하기"; shot 09-놀이일지-달력
+tap "오늘 놀이"; tap "🔋 보통"; tap "30분"; tap "🏠 집"; up; shot 10-오늘놀이-추천
+tap "출동 플랜"; tap "🚀 코스 짜기"; shot 11-출동플랜

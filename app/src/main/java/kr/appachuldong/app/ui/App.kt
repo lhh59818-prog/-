@@ -72,6 +72,8 @@ fun App(store: JournalStore) {
                     Text(
                         when {
                             route.startsWith("play/") -> "놀이 카드"
+                            route.startsWith("playing/") -> "놀이 중"
+                            route.startsWith("situation/") -> "상황별 놀이"
                             route.startsWith("addLog") -> "일지 쓰기"
                             route == "settings" -> "설정"
                             else -> "아빠출동"
@@ -112,7 +114,17 @@ fun App(store: JournalStore) {
         },
     ) { inner ->
         NavHost(nav, startDestination = "today", modifier = Modifier.padding(inner)) {
-            composable("today") { TodayScreen(store, onOpen = { nav.openPlay(it) }) }
+            composable("today") {
+                TodayScreen(store, onOpen = { nav.openPlay(it) }, onSituation = { nav.navigate("situation/${it.name}") })
+            }
+            composable("situation/{name}") { e ->
+                SituationScreen(store, e.arguments?.getString("name").orEmpty(), onOpen = { nav.openPlay(it) })
+            }
+            composable("playing/{id}") { e ->
+                PlayModeScreen(e.arguments?.getString("id").orEmpty(), onFinish = { p, min ->
+                    nav.navigate("addLog?playId=${p.id}&minutes=$min") { popUpTo("play/${p.id}") { inclusive = false } }
+                })
+            }
             composable("cards") { CardsScreen(store, onOpen = { nav.openPlay(it) }) }
             composable("plan") {
                 PlanScreen(onOpen = { nav.openPlay(it) }, onDone = { title, minutes ->
@@ -129,6 +141,7 @@ fun App(store: JournalStore) {
                     store = store,
                     id = entry.arguments?.getString("id").orEmpty(),
                     onDone = { play -> nav.navigate("addLog?playId=${play.id}") },
+                    onStart = { play -> nav.navigate("playing/${play.id}") },
                 )
             }
             composable(

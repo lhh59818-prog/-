@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -93,6 +94,8 @@ fun JournalScreen(store: JournalStore, onAdd: () -> Unit) {
                         Stat("배지", "🏅 ${store.badgeCount()}", Modifier.weight(1f))
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                MonthCalendar(store)
                 Spacer(Modifier.height(10.dp))
                 val ctx = LocalContext.current
                 Button(
@@ -214,7 +217,10 @@ fun AddLogScreen(
     var reaction by rememberSaveable { mutableIntStateOf(0) }
     val minuteOptions = listOf(10, 30, 60, 120, 180)
     var minutes by rememberSaveable {
-        mutableIntStateOf(play?.minutes ?: presetMinutes.takeIf { it > 0 } ?: 30)
+        mutableIntStateOf(
+            presetMinutes.takeIf { it > 0 }?.let { m -> minuteOptions.minBy { kotlin.math.abs(it - m) } }
+                ?: play?.minutes ?: 30,
+        )
     }
     var photo by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -282,5 +288,51 @@ fun AddLogScreen(
             },
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) { Text("저장하기", fontSize = 17.sp) }
+    }
+}
+
+/** 이번 달 달력. 아빠가 놀아준 날에 도장이 찍혀요. */
+@Composable
+private fun MonthCalendar(store: JournalStore) {
+    val today = LocalDate.now()
+    val first = today.withDayOfMonth(1)
+    val days = today.lengthOfMonth()
+    val played = store.daysPlayed(today.year, today.monthValue)
+    val lead = first.dayOfWeek.value % 7 // 일요일 시작
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("${today.monthValue}월 놀이 도장 ${played.size}개", fontWeight = FontWeight.Bold)
+            Row {
+                listOf("일", "월", "화", "수", "목", "금", "토").forEach {
+                    Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            val cells = List(lead) { 0 } + (1..days).toList()
+            cells.chunked(7).forEach { week ->
+                Row {
+                    (0 until 7).forEach { i ->
+                        val d = week.getOrNull(i) ?: 0
+                        Box(Modifier.weight(1f).height(34.dp), contentAlignment = Alignment.Center) {
+                            when {
+                                d == 0 -> {}
+                                d in played -> Text("🚀", fontSize = 18.sp)
+                                else -> Text(
+                                    "$d",
+                                    fontSize = 13.sp,
+                                    fontWeight = if (d == today.dayOfMonth) FontWeight.ExtraBold else FontWeight.Normal,
+                                    color = if (d == today.dayOfMonth) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

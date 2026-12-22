@@ -73,6 +73,35 @@ class JournalStore(private val context: Context) {
         favorites.addAll(prefs.getStringSet("favorites", emptySet()).orEmpty().sorted())
     }
 
+    /** 아이 이름과 나이 (선택). 0이면 모름 */
+    var childName by mutableStateOf(prefs.getString("childName", "") ?: "")
+        private set
+    var childAge by mutableStateOf(prefs.getInt("childAge", 0))
+        private set
+
+    fun setChild(name: String, age: Int) {
+        childName = name.trim().take(10)
+        childAge = age
+        prefs.edit().putString("childName", childName).putInt("childAge", age).apply()
+    }
+
+    /** "민준이랑" / "서아랑" / "아이랑" (받침에 맞춰서) */
+    fun withChild(): String {
+        if (childName.isBlank()) return "아이랑"
+        val last = childName.last()
+        val batchim = last in '가'..'힣' && (last - '가') % 28 != 0
+        return if (batchim) "${childName}이랑" else "${childName}랑"
+    }
+
+    /** 최근 2주 안에 한 놀이 */
+    fun recentPlayIds(): Set<String> {
+        val from = LocalDate.now().minusDays(14).toEpochDay()
+        return entries.filter { it.epochDay >= from }.mapNotNull { it.playId }.toSet()
+    }
+
+    fun daysPlayed(year: Int, month: Int): Set<Int> =
+        entries.filter { it.date.year == year && it.date.monthValue == month }.map { it.date.dayOfMonth }.toSet()
+
     fun finishOnboarding() {
         onboarded = true
         prefs.edit().putBoolean("onboarded", true).apply()
@@ -106,6 +135,8 @@ class JournalStore(private val context: Context) {
     fun deleteAll() {
         entries.clear()
         favorites.clear()
+        childName = ""
+        childAge = 0
         prefs.edit().clear().putBoolean("onboarded", true).apply()
         File(context.filesDir, "photos").deleteRecursively()
     }

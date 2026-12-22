@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -40,6 +44,30 @@ fun SettingsScreen(store: JournalStore) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        Text("우리 아이", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        var name by remember { mutableStateOf(store.childName) }
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it.take(10); store.setChild(name, store.childAge) },
+            label = { Text("아이 이름이나 애칭 (선택)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text("나이 (나이에 맞는 놀이를 먼저 추천해요)", style = MaterialTheme.typography.bodyMedium)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(4, 5, 6, 7, 8).forEach { a ->
+                FilterChip(
+                    selected = store.childAge == a,
+                    onClick = { store.setChild(name, if (store.childAge == a) 0 else a) },
+                    label = { Text(if (a == 8) "8세+" else "${a}세") },
+                )
+            }
+        }
+        Text(
+            "이름과 나이는 이 휴대폰 안에만 저장돼요.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         InfoCard(
             "🙋 이 앱은",
             "4~7세 아이를 둔 아빠가 고민 없이 바로 놀아줄 수 있게 돕는 놀이 코치예요. " +

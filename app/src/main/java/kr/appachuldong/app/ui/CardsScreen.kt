@@ -21,6 +21,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.Alignment
 import kr.appachuldong.app.data.JournalStore
+import kr.appachuldong.app.data.minAge
+import kr.appachuldong.app.data.safety
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -87,7 +89,7 @@ fun CardsScreen(store: JournalStore, onOpen: (Play) -> Unit) {
 }
 
 @Composable
-fun PlayDetailScreen(store: JournalStore, id: String, onDone: (Play) -> Unit) {
+fun PlayDetailScreen(store: JournalStore, id: String, onDone: (Play) -> Unit, onStart: (Play) -> Unit) {
     val play = Plays.byId(id) ?: run { Text("놀이를 찾을 수 없어요."); return }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -103,6 +105,10 @@ fun PlayDetailScreen(store: JournalStore, id: String, onDone: (Play) -> Unit) {
             "${play.energy.emoji} 아빠 체력 ${play.energy.label} (${play.energy.desc}) · ⏱ ${play.minutes}분 · ${play.place.emoji} ${play.place.label}",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Button(onClick = { onStart(play) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            Text("▶ 지금 시작 (한 단계씩 보여 드려요)", fontSize = 17.sp)
+        }
+        if (play.minAge > 4) Text("👶 ${play.minAge}세부터 더 재밌어요", color = MaterialTheme.colorScheme.onSurfaceVariant)
         InfoCard("🧺 준비물", play.materials)
         InfoCard("💬 첫마디 대본", play.script, highlight = true)
         Text("이렇게 놀아요", fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -113,7 +119,8 @@ fun PlayDetailScreen(store: JournalStore, id: String, onDone: (Play) -> Unit) {
             }
         }
         InfoCard("😎 아빠도 재밌는 포인트", play.dadPoint)
-        Button(onClick = { onDone(play) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        play.safety?.let { InfoCard("⚠️ 안전 한 줄", it) }
+        OutlinedButton(onClick = { onDone(play) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text("다 놀았어요! 일지에 남기기", fontSize = 17.sp)
         }
     }

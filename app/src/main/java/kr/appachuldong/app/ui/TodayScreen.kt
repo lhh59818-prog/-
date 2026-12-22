@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import kr.appachuldong.app.data.Situation
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,22 +46,28 @@ import kr.appachuldong.app.data.PlayPlace
 import kr.appachuldong.app.data.Plays
 
 @Composable
-fun TodayScreen(store: JournalStore, onOpen: (Play) -> Unit) {
+fun TodayScreen(store: JournalStore, onOpen: (Play) -> Unit, onSituation: (Situation) -> Unit) {
     var energy by rememberSaveable { mutableStateOf<Energy?>(null) }
     var minutes by rememberSaveable { mutableIntStateOf(0) }
     var place by rememberSaveable { mutableStateOf<PlayPlace?>(null) }
     var pick by rememberSaveable { mutableIntStateOf(0) }
 
     val ready = energy != null && minutes > 0 && place != null
-    val results = if (ready) remember3(energy!!, minutes, place!!) else emptyList()
+    val results = if (ready) remember3(energy!!, minutes, place!!, store) else emptyList()
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         TitleCard(store)
-        Text("오늘 뭐 하고 놀지?", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Text("오늘 ${store.withChild()} 뭐 하고 놀지?", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         Text("세 번만 누르면 바로 시작할 놀이를 골라 드려요.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("이런 상황이라면 바로", fontWeight = FontWeight.Bold)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Situation.entries.forEach { s ->
+                AssistChip(onClick = { onSituation(s) }, label = { Text("${s.emoji} ${s.label}") })
+            }
+        }
 
         ChoiceRow("1. 아빠 체력", Energy.entries.map { "${it.emoji} ${it.label}" }, energy?.ordinal) {
             energy = Energy.entries[it]; pick = 0
@@ -109,8 +118,10 @@ fun TodayScreen(store: JournalStore, onOpen: (Play) -> Unit) {
 
 /** 선택이 바뀔 때만 순서를 섞어요. */
 @Composable
-private fun remember3(energy: Energy, minutes: Int, place: PlayPlace): List<Play> =
-    androidx.compose.runtime.remember(energy, minutes, place) { Plays.recommend(energy, minutes, place) }
+private fun remember3(energy: Energy, minutes: Int, place: PlayPlace, store: JournalStore): List<Play> =
+    androidx.compose.runtime.remember(energy, minutes, place, store.childAge) {
+        Plays.recommend(energy, minutes, place, store.childAge, store.recentPlayIds())
+    }
 
 @Composable
 private fun ChoiceRow(label: String, options: List<String>, selected: Int?, onSelect: (Int) -> Unit) {

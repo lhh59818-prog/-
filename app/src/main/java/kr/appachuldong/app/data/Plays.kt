@@ -458,14 +458,23 @@ object Plays {
      * - 장소: 집이면 집+어디서나, 밖이면 밖+어디서나
      * 체력·시간이 딱 맞는 놀이를 앞에 둡니다.
      */
-    fun recommend(energy: Energy, minutes: Int, place: PlayPlace): List<Play> {
+    fun recommend(
+        energy: Energy,
+        minutes: Int,
+        place: PlayPlace,
+        childAge: Int = 0,
+        recentIds: Set<String> = emptySet(),
+    ): List<Play> {
         val ok = all.filter {
             it.energy.ordinal <= energy.ordinal &&
                 it.minutes <= minutes &&
-                (it.place == place || it.place == PlayPlace.ANY)
+                (it.place == place || it.place == PlayPlace.ANY) &&
+                (childAge == 0 || it.minAge <= childAge)
         }
+        // 딱 맞는 체력·시간을 앞에, 최근 2주 안에 한 놀이는 뒤로 (매번 같은 놀이 방지)
         return ok.shuffled().sortedByDescending {
-            (if (it.energy == energy) 2 else 0) + (if (it.minutes == minutes) 1 else 0)
+            (if (it.energy == energy) 2 else 0) + (if (it.minutes == minutes) 1 else 0) -
+                (if (it.id in recentIds) 4 else 0)
         }
     }
 }
