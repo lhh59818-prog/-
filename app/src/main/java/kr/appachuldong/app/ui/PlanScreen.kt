@@ -96,7 +96,7 @@ fun PlanScreen(onOpen: (Play) -> Unit, onDone: (title: String, minutes: Int) -> 
                 ) {
                     Row(Modifier.padding(14.dp)) {
                         Text(s.time.format(fmt), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.width(78.dp))
+                            modifier = Modifier.width(96.dp), maxLines = 1)
                         Column(Modifier.weight(1f)) {
                             Text("${s.emoji} ${s.title}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             Text(s.detail, style = MaterialTheme.typography.bodyMedium)
